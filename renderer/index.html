@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photobooth Kiosk</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════ SCREENS -->
+
+  <!-- 1. START -->
+  <div id="screen-start" class="screen active">
+    <div class="screen-center">
+      <div class="logo">📸</div>
+      <h1>Strike a Pose!</h1>
+      <p class="subtitle">Tap to start your photobooth session</p>
+      <button class="btn-primary btn-xl" id="btn-start">Start</button>
+    </div>
+  </div>
+
+  <!-- 2. TEMPLATE SELECT -->
+  <div id="screen-template" class="screen">
+    <div class="screen-header">
+      <button class="btn-back" id="btn-template-back">← Back</button>
+      <h2>Choose a Layout</h2>
+    </div>
+    <div class="template-grid" id="template-grid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <!-- 3. PAYMENT -->
+  <div id="screen-payment" class="screen">
+    <div class="screen-center">
+      <h2>Payment</h2>
+      <p class="subtitle" id="payment-price">₱100</p>
+
+      <div class="payment-options">
+        <button class="btn-payment active" data-method="cash">💵 Cash</button>
+        <button class="btn-payment" data-method="gcash">📱 GCash</button>
+        <button class="btn-payment" data-method="paypal">🅿️ PayPal</button>
+      </div>
+
+      <div class="payment-type-options">
+        <button class="btn-type active" data-type="pay_now">Pay Now</button>
+        <button class="btn-type" data-type="pay_later">Pay Later</button>
+      </div>
+
+      <div id="payment-qr-box" class="payment-qr hidden">
+        <p>Scan to pay via <span id="payment-method-label">GCash</span></p>
+        <img id="payment-qr-img" src="" alt="Payment QR">
+        <p class="hint">After paying, tap Confirm below</p>
+      </div>
+
+      <div class="payment-actions">
+        <button class="btn-secondary" id="btn-payment-back">← Back</button>
+        <button class="btn-primary" id="btn-payment-confirm">Confirm Payment →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. SETUP (filters / beautify) -->
+  <div id="screen-setup" class="screen">
+    <div class="screen-header">
+      <button class="btn-back" id="btn-setup-back">← Back</button>
+      <h2>Setup Your Look</h2>
+    </div>
+    <div class="setup-body">
+      <div class="setup-preview">
+        <video id="setup-video" autoplay muted playsinline></video>
+        <canvas id="setup-canvas" class="hidden"></canvas>
+      </div>
+      <div class="setup-controls">
+        <h4>Filter</h4>
+        <div class="filter-list" id="filter-list">
+          <button class="btn-filter active" data-filter="none">None</button>
+          <button class="btn-filter" data-filter="grayscale(1)">B&W</button>
+          <button class="btn-filter" data-filter="sepia(0.8)">Sepia</button>
+          <button class="btn-filter" data-filter="saturate(2)">Vivid</button>
+          <button class="btn-filter" data-filter="contrast(1.4) brightness(1.1)">Crisp</button>
+          <button class="btn-filter" data-filter="hue-rotate(30deg)">Warm</button>
+        </div>
+        <h4 class="mt-3">Beautify</h4>
+        <label>Brightness <input type="range" id="ctrl-brightness" min="0.5" max="2" step="0.05" value="1"></label>
+        <label>Contrast   <input type="range" id="ctrl-contrast"   min="0.5" max="2" step="0.05" value="1"></label>
+        <label>Blur       <input type="range" id="ctrl-blur"       min="0"   max="5" step="0.5"  value="0"></label>
+        <button class="btn-primary mt-4" id="btn-setup-ready">Ready! →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. CAPTURE -->
+  <div id="screen-capture" class="screen">
+    <div class="capture-layout">
+      <div class="capture-left">
+        <video id="capture-video" autoplay muted playsinline></video>
+        <div id="countdown-overlay" class="countdown-overlay hidden">
+          <span id="countdown-number">10</span>
+        </div>
+      </div>
+      <div class="capture-right">
+        <div class="capture-info">
+          <div id="shot-indicator">Shot <span id="shot-current">1</span> of <span id="shot-total">4</span></div>
+          <div id="retake-indicator">Retakes left: <span id="retakes-left">8</span></div>
+        </div>
+        <div class="thumbnail-strip" id="thumbnail-strip">
+          <!-- thumbnails injected here -->
+        </div>
+        <div class="capture-actions">
+          <button class="btn-capture" id="btn-capture">📸 Take Photo</button>
+          <button class="btn-secondary" id="btn-retake" disabled>↩ Retake</button>
+          <button class="btn-primary" id="btn-capture-done" disabled>Preview →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. PREVIEW -->
+  <div id="screen-preview" class="screen">
+    <div class="screen-header">
+      <h2>Your Photos</h2>
+    </div>
+    <div class="preview-body">
+      <div class="preview-collage-wrap">
+        <canvas id="preview-canvas"></canvas>
+      </div>
+      <div class="preview-shots" id="preview-shots"></div>
+    </div>
+    <div class="preview-actions">
+      <button class="btn-secondary" id="btn-preview-retake">↩ Retake All</button>
+      <button class="btn-primary"   id="btn-preview-finish">✅ Looks Good! →</button>
+    </div>
+  </div>
+
+  <!-- 7. UPLOADING -->
+  <div id="screen-uploading" class="screen">
+    <div class="screen-center">
+      <div class="spinner"></div>
+      <h2>Uploading your photos…</h2>
+      <p class="subtitle" id="upload-status">Preparing…</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="upload-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. FINISH -->
+  <div id="screen-finish" class="screen">
+    <div class="screen-center">
+      <div class="finish-icon">🎉</div>
+      <h1>All Done!</h1>
+      <p class="subtitle">Scan the QR code to view & download your photos</p>
+      <div class="finish-qr">
+        <canvas id="finish-qr-canvas"></canvas>
+      </div>
+      <p class="gallery-url" id="finish-gallery-url"></p>
+      <div class="finish-email-row">
+        <input type="email" id="finish-email" placeholder="Enter email to receive link (optional)">
+        <button class="btn-secondary" id="btn-send-email">Send</button>
+      </div>
+      <button class="btn-primary btn-xl mt-4" id="btn-finish-reset">Start New Session</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ SCRIPTS -->
+  <script src="js/api.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/collage.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
